@@ -130,15 +130,23 @@ after a reload. The spec keys apply to every frame and are remembered.
 
 ## Releasing
 
-In GitHub, open **Actions → chrome-web-store-publish → Run workflow**, pick
-`patch`, `minor` or `major`, and run it. The workflow bumps `version` in
-`manifest.json`, uploads the zip to the Chrome Web Store and submits it for
-review. Once the upload works, it pushes a `Release x.y.z` commit and a
-`vx.y.z` tag, and makes a GitHub release with `ruler.zip` attached. If the
-upload fails (for example while the last version is still in review),
-nothing is pushed.
+In GitHub, open **Actions → chrome-web-store-publish → Run workflow** on `main`,
+pick `patch`, `minor` or `major`, and run it. The workflow takes the next
+version after the newest `v*` tag, uploads the zip to the Chrome Web Store and
+submits it for review. Once the store takes it, it tags a `Release x.y.z`
+commit `vx.y.z` and makes a GitHub release with `ruler.zip` attached. That
+commit stays off `main`, so `version` in `manifest.json` keeps its value. If
+the upload fails (for example while the last version is still in review),
+nothing is tagged.
 
-From the terminal: `gh workflow run chrome-web-store-publish -f bump=patch`.
+From the terminal: `gh workflow run chrome-web-store-publish --ref main -f bump=patch`.
 
-Pushing a `v*` tag yourself also publishes, without bumping, so bump
-`version` first (for example to `1.3.1`).
+Pushing a `v*` tag yourself also publishes, without bumping, so set `version`
+to match the tag first.
+
+The workflow signs in to Google with no stored secret, so there's nothing to
+renew. Workload Identity Federation lets it act as a service account, and only
+from this repository's `main` and `v*` tags. `scripts/setup-publishing.sh` sets
+that up in Google Cloud. The store allows one service account per publisher,
+so it's the one cds-bookmarks uses, listed in the Chrome Web Store Developer
+Dashboard under **Account**.
